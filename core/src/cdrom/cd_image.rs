@@ -1,10 +1,37 @@
+use alloc::boxed::Box;
+use alloc::format;
+use alloc::string::String;
+use alloc::vec;
+use alloc::vec::Vec;
 use tracing::debug;
 
 use crate::consts::SECTOR_SIZE;
 
+/// Streaming CD-ROM byte source (includes the 2-second pregap in virtual byte offsets).
+pub trait SectorSource: Send {
+    fn total_bytes(&self) -> usize;
+    fn read_bytes(&self, offset: usize, out: &mut [u8]);
+}
+
+struct MemorySource(Box<[u8]>);
+
+impl SectorSource for MemorySource {
+    fn total_bytes(&self) -> usize {
+        self.0.len()
+    }
+
+    fn read_bytes(&self, offset: usize, out: &mut [u8]) {
+        out.fill(0);
+        if offset < self.0.len() {
+            let avail = (self.0.len() - offset).min(out.len());
+            out[..avail].copy_from_slice(&self.0[offset..offset + avail]);
+        }
+    }
+}
+
 pub struct Image {
     read_head: usize,
-    data: Box<[u8]>,
+    source: Box<dyn SectorSource>,
     tracks: Box<[cue::Track]>,
 }
 
@@ -16,7 +43,7 @@ impl Image {
 
         Self {
             read_head: SECTOR_SIZE * 75 * 2, // 2 seconds,
-            data: data.into_boxed_slice(),
+            source: Box::new(MemorySource(data.into_boxed_slice())),
             tracks: Box::new([cue::Track::single()]),
         }
     }
@@ -24,8 +51,16 @@ impl Image {
     pub fn from_disc(disc: cue::Disc) -> Self {
         Self {
             read_head: SECTOR_SIZE * 75 * 2, // 2 seconds,
-            data: disc.sectors,
+            source: Box::new(MemorySource(disc.sectors)),
             tracks: disc.tracks,
+        }
+    }
+
+    pub fn from_source(source: Box<dyn SectorSource>, tracks: Box<[cue::Track]>) -> Self {
+        Self {
+            read_head: SECTOR_SIZE * 75 * 2, // 2 seconds
+            source,
+            tracks,
         }
     }
 
@@ -50,7 +85,7 @@ impl Image {
     }
 
     pub fn last_track_end(&self) -> (u8, u8, u8) {
-        mm_ss_ff(self.data.len()) // total length of the disk
+        mm_ss_ff(self.source.total_bytes()) // total length of the disk
     }
 
     pub const fn reset_read_head(&mut self) {
@@ -88,12 +123,9 @@ impl Image {
     }
 
     pub fn current_header_info(&self) -> [u8; 8] {
-        let current_sector = &self.data[self.read_head..self.read_head + SECTOR_SIZE];
-
-        // Copy of header and subheader
-        current_sector[0xC..0xC + 8]
-            .try_into()
-            .expect("header_info")
+        let mut hdr = [0u8; 8];
+        self.source.read_bytes(self.read_head + 0xC, &mut hdr);
+        hdr
     }
 
     pub const fn seek_location(&mut self, mins: u8, secs: u8, sect: u8) {
@@ -111,7 +143,9 @@ impl Image {
 
         let start = self.read_head;
         self.read_head += SECTOR_SIZE;
-        self.data[start..self.read_head].to_vec()
+        let mut buf = vec![0u8; SECTOR_SIZE];
+        self.source.read_bytes(start, &mut buf);
+        buf
     }
 }
 

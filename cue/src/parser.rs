@@ -1,7 +1,8 @@
+use alloc::vec::Vec;
+
 use super::CueSheet;
 use super::File;
 use super::FileType;
-use super::PathBuf;
 use super::Track;
 use super::TrackIndex;
 use super::TrackType;
@@ -54,7 +55,7 @@ impl CueParser {
         }
 
         Ok(File {
-            path: PathBuf::from(name),
+            path: name,
             format: file_type,
             tracks,
         })

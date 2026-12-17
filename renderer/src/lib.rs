@@ -1,5 +1,13 @@
+#![no_std]
+
+extern crate alloc;
+
 pub mod utils;
 pub mod vec2;
+
+use alloc::boxed::Box;
+use alloc::vec;
+use alloc::vec::Vec;
 
 use crate::utils::Color;
 use crate::utils::DrawContext;

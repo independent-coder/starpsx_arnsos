@@ -1,4 +1,25 @@
-# StarPSX
+# StarPSX (ArnsOS Ring 3 Port)
+
+This fork ports **StarPSX** (`core`, `renderer`, and `cue`) to `#![no_std]` + `alloc` with streaming CD-ROM sector I/O and a native **ArnsOS Ring 3 x86_64 ELF64** frontend (`arns_frontend`) powered by `arns_sdk` (GPL-3.0, upstream: [kaezrr/starpsx](https://github.com/kaezrr/starpsx)).
+
+### Building for ArnsOS (Ring 3 ELF64)
+Requires `arns_os` cloned alongside this repository (`../arns_os/crates/arns_sdk`) and a Rust nightly toolchain with `rust-src`:
+
+```sh
+cd arns_frontend
+cargo build --release
+```
+
+Copy `arns_frontend/target/x86_64-unknown-none/release/starpsx-arns` as `starpsx.elf` together with `SCPH1001.BIN` onto your ArnsOS disk, then run:
+```sh
+exec starpsx.elf /fat/game.cue
+```
+
+**Controls**: Arrows = D-Pad | `Z` = Cross | `X` = Circle | `A` = Square | `S` = Triangle | `Q`/`W` = L1/R1 | `1`/`2` = L2/R2 | `Enter` = Start | `RShift`/`Bksp` = Select | `Tab` = Turbo | `F11` = ArnsOS Perf HUD | `Esc` = Quit.
+
+---
+
+# StarPSX (Upstream)
 
 StarPSX is a fast, cross-platform PlayStation 1 emulator written entirely in Rust with no external dependencies, making it exceptionally easy to build and highly portable. Available on Linux, Windows, and macOS.
 

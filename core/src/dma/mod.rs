@@ -1,7 +1,7 @@
 pub mod channel;
 pub mod utils;
 
-use std::array::from_fn;
+use core::array::from_fn;
 
 use channel::Channel;
 use tracing::debug;

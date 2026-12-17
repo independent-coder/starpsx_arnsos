@@ -2,11 +2,13 @@ mod cd_image;
 mod cdxa_audio;
 mod commands;
 
-use std::collections::VecDeque;
-use std::ops::Div;
+use alloc::collections::VecDeque;
+use alloc::vec::Vec;
+use core::ops::Div;
 
 use arrayvec::ArrayVec;
 pub use cd_image::Image;
+pub use cd_image::SectorSource;
 pub use commands::ResponseType;
 use procmac::Boolable;
 use tracing::trace;

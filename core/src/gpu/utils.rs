@@ -1,3 +1,4 @@
+use alloc::vec::Vec;
 use num_enum::FromPrimitive;
 use num_enum::IntoPrimitive;
 use starpsx_renderer::utils::Clut;

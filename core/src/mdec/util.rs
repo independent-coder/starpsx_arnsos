@@ -61,7 +61,7 @@ pub fn yuv_to_rgb15_block(
 
             let r_off = (1.402 * f64::from(cr_val)) as i32;
             let b_off = (1.772 * f64::from(cb_val)) as i32;
-            let g_off = (-0.3437f64).mul_add(f64::from(cb_val), -0.7143 * f64::from(cr_val)) as i32;
+            let g_off = (-0.3437 * f64::from(cb_val) - 0.7143 * f64::from(cr_val)) as i32;
 
             let luma = i32::from(y[px + py * 8]);
 
@@ -101,7 +101,7 @@ pub fn yuv_to_rgb24_block(
 
             let r_off = (1.402 * f64::from(cr_val)) as i32;
             let b_off = (1.772 * f64::from(cb_val)) as i32;
-            let g_off = (-0.3437f64).mul_add(f64::from(cb_val), -0.7143 * f64::from(cr_val)) as i32;
+            let g_off = (-0.3437 * f64::from(cb_val) - 0.7143 * f64::from(cr_val)) as i32;
 
             let luma = i32::from(y[px + py * 8]);
 

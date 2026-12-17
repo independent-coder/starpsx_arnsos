@@ -119,7 +119,7 @@ const FIVE_BIT_TO_8BIT: [u8; 32] = {
     let mut table = [0u8; 32];
     let mut i = 0;
     while i < 32 {
-        table[i] = (i as f64 * 255.0 / 31.0).round() as u8;
+        table[i] = ((i * 255 + 15) / 31) as u8;
         i += 1;
     }
     table

@@ -1,28 +1,42 @@
+#![no_std]
+
+extern crate alloc;
+
 mod builder;
 mod parser;
 mod scanner;
 
-use std::path::Path;
-use std::path::PathBuf;
+use alloc::string::String;
+use alloc::vec;
+use alloc::vec::Vec;
 
-use builder::CueBuilder;
 pub use builder::Disc;
+pub use builder::SECTOR_SIZE;
 use parser::CueParser;
 use scanner::Scanner;
 
-/// # Errors
-///
-/// Returns an error if:
-/// * The CUE file or its referenced binary tracks cannot be read.
-/// * The file content contains invalid tokens or malformed syntax.
-/// * The disk layout is invalid or references missing resources.
-pub fn build_disk<P: AsRef<Path>>(cue_path: P) -> anyhow::Result<Disc> {
-    let cue_file = std::fs::read(cue_path.as_ref())?;
-    let tokens = Scanner::with_source(cue_file).tokenize()?;
-    let cue_sheet = CueParser::new(tokens).parse_cuesheet()?;
+/// Parsed CUE file entry (filename + tracks) for streaming or in-memory disc loading.
+#[derive(Debug)]
+pub struct CueFileEntry {
+    pub filename: String,
+    pub tracks: Vec<Track>,
+}
 
-    let parent_dir = cue_path.as_ref().parent().unwrap_or_else(|| Path::new("."));
-    CueBuilder::new(parent_dir).build_disk(cue_sheet)
+/// Parse a `.cue` sheet from raw UTF-8 bytes without touching `std::fs`.
+///
+/// # Errors
+/// Returns an error if the CUE sheet contains invalid tokens or malformed syntax.
+pub fn parse_cue_bytes(cue_bytes: Vec<u8>) -> anyhow::Result<Vec<CueFileEntry>> {
+    let tokens = Scanner::with_source(cue_bytes).tokenize()?;
+    let cue_sheet = CueParser::new(tokens).parse_cuesheet()?;
+    Ok(cue_sheet
+        .files
+        .into_iter()
+        .map(|f| CueFileEntry {
+            filename: f.path,
+            tracks: f.tracks,
+        })
+        .collect())
 }
 
 #[derive(Debug)]
@@ -34,7 +48,7 @@ struct CueSheet {
 struct File {
     #[expect(unused)]
     format: FileType,
-    path: PathBuf,
+    path: String,
     tracks: Vec<Track>,
 }
 

@@ -1,3 +1,4 @@
+use alloc::vec::Vec;
 use arrayvec::ArrayVec;
 use num_enum::FromPrimitive;
 
@@ -226,7 +227,7 @@ impl Resampler for LowResResampler {
         }
 
         if self.input_buf.is_full() {
-            let buf = std::mem::take(&mut self.input_buf);
+            let buf = core::mem::take(&mut self.input_buf);
             buf.into_inner().ok()
         } else {
             None

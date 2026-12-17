@@ -1,3 +1,4 @@
+use alloc::boxed::Box;
 use tracing::warn;
 
 const FRAME_SIZE: usize = 0x80;

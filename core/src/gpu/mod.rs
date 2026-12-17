@@ -305,7 +305,7 @@ impl Gpu {
     }
 
     pub fn gp0(&mut self, data: u32) {
-        self.state = match std::mem::replace(&mut self.state, GP0State::AwaitCommand) {
+        self.state = match core::mem::replace(&mut self.state, GP0State::AwaitCommand) {
             GP0State::AwaitCommand => self.process_command(data),
             GP0State::AwaitArgs(x) => self.process_argument(data, x),
             GP0State::CopyToVram(x) => self.process_cpu_to_vram_copy(data, x),

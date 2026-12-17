@@ -4,7 +4,7 @@ version = "0.1.0"
 edition = "2024"
 
 [dependencies]
-anyhow = "1.0.102"
+anyhow = { version = "1.0.102", default-features = false }
 
 [lints]
 workspace = true

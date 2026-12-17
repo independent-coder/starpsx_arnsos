@@ -1,3 +1,7 @@
+use alloc::string::String;
+use alloc::string::ToString;
+use alloc::vec::Vec;
+
 use super::builder;
 
 pub struct Scanner {
@@ -84,7 +88,7 @@ impl Scanner {
         // If not followed by ':', it's a plain number
         if self.peek() != ':' {
             let bytes = &self.source[self.start..self.current];
-            let word = std::str::from_utf8(bytes)?;
+            let word = core::str::from_utf8(bytes)?;
             return Ok(Token::Number(word.parse()?));
         }
 
@@ -102,7 +106,7 @@ impl Scanner {
         }
 
         let bytes = &self.source[self.start..self.current];
-        let word = std::str::from_utf8(bytes)?;
+        let word = core::str::from_utf8(bytes)?;
 
         Ok(Token::CdTime(to_sectors(
             word[0..2].parse()?, // MM

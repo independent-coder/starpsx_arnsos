@@ -16,7 +16,7 @@ impl Spu {
             status: self.status(),
             irq_enabled: self.control.irq_enabled(),
             irq_address_actual: self.sound_ram.irq_address as u32,
-            voices: std::array::from_fn(|i| {
+            voices: core::array::from_fn(|i| {
                 let v = &self.voices[i];
                 VoiceSnapshot {
                     start_address: (v.start_address / 8) as u16,
@@ -30,7 +30,7 @@ impl Spu {
                 }
             }),
 
-            voice_reverb: std::array::from_fn(|i| self.voices[i].reverb_enabled),
+            voice_reverb: core::array::from_fn(|i| self.voices[i].reverb_enabled),
             reverb_base: self.reverb.m_base,
             reverb_curr: self.reverb.current_buffer_addr,
             master_reverb_enable: self.control.reverb_enabled(),

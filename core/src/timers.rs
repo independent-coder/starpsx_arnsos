@@ -363,9 +363,9 @@ impl Timer {
         let period = reset + 1;
 
         match counter.cmp(&target) {
-            std::cmp::Ordering::Less => target - counter,
-            std::cmp::Ordering::Equal => period,
-            std::cmp::Ordering::Greater => period - counter + target,
+            core::cmp::Ordering::Less => target - counter,
+            core::cmp::Ordering::Equal => period,
+            core::cmp::Ordering::Greater => period - counter + target,
         }
     }
 }

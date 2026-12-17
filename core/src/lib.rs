@@ -1,3 +1,7 @@
+#![no_std]
+
+extern crate alloc;
+
 mod cdrom;
 mod consts;
 mod cpu;
@@ -11,7 +15,10 @@ mod sio;
 mod spu;
 mod timers;
 
-use std::collections::HashSet;
+use alloc::boxed::Box;
+use alloc::collections::BTreeSet;
+use alloc::string::String;
+use alloc::vec::Vec;
 
 use anyhow::Context;
 use starpsx_renderer::FrameBuffer;
@@ -19,6 +26,7 @@ use tracing::info;
 
 use crate::cdrom::CdRom;
 use crate::cdrom::Image;
+pub use crate::cdrom::SectorSource;
 use crate::consts::SAMPLES_PER_FRAME;
 use crate::cpu::Cpu;
 use crate::dma::DMAController;
@@ -45,6 +53,7 @@ use crate::timers::Timers;
 
 pub enum Media {
     Disc(cue::Disc),
+    Streaming(Box<dyn SectorSource>, Box<[cue::Track]>),
     Binary(Vec<u8>),
     Executable(Vec<u8>),
 }
@@ -174,7 +183,7 @@ impl System {
         let cpu = self.cpu.snapshot();
 
         let base = cpu.pc.wrapping_sub(100 * 4);
-        let ins = std::array::from_fn(|i| {
+        let ins = core::array::from_fn(|i| {
             let addr = base.wrapping_add((i * 4) as u32);
             let inst = self.fetch_instruction(addr);
             (addr, inst)
@@ -245,7 +254,7 @@ impl System {
     }
 
     // Run emulator until it generates a frame or hits a breakpoint
-    pub fn run_till_breakpoint(&mut self, breakpoints: &HashSet<u32>, show_vram: bool) {
+    pub fn run_till_breakpoint(&mut self, breakpoints: &BTreeSet<u32>, show_vram: bool) {
         loop {
             if breakpoints.contains(&self.cpu.pc) {
                 return;
@@ -287,6 +296,7 @@ impl PSXBuilder {
     pub fn with_media(mut self, media: Media) -> Self {
         match media {
             Media::Disc(disc) => self.disc = Some(Image::from_disc(disc)),
+            Media::Streaming(src, tracks) => self.disc = Some(Image::from_source(src, tracks)),
             Media::Binary(bytes) => self.disc = Some(Image::from_bytes(bytes)),
             Media::Executable(bytes) => self.exec = Some(bytes),
         }

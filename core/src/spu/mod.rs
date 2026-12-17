@@ -3,9 +3,11 @@ mod reverb;
 mod snapshot;
 mod voice;
 
-use std::cell::Cell;
-use std::ops::Index;
-use std::ops::IndexMut;
+use alloc::boxed::Box;
+use alloc::vec;
+use core::cell::Cell;
+use core::ops::Index;
+use core::ops::IndexMut;
 
 pub use envelope::AdsrPhase;
 pub use snapshot::Snapshot;

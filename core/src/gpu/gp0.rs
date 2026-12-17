@@ -1,3 +1,4 @@
+use alloc::vec::Vec;
 use starpsx_renderer::utils::Color;
 use starpsx_renderer::utils::RectTextureOptions;
 use starpsx_renderer::utils::Texture;

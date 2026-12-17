@@ -4,16 +4,16 @@ version = "0.1.0"
 edition = "2024"
 
 [dependencies]
-anyhow = "1.0.102"
-arrayvec = "0.7.6"
+anyhow = { version = "1.0.102", default-features = false }
+arrayvec = { version = "0.7.6", default-features = false }
 bitfield = "0.19.1"
-bytemuck = "1.24.0"
+bytemuck = { version = "1.24.0", default-features = false }
 cue = { path = "../cue" }
-derive_more = { version = "2.1.1", features = ["index", "index_mut"] }
-num_enum = "0.7.5"
+derive_more = { version = "2.1.1", default-features = false, features = ["index", "index_mut"] }
+num_enum = { version = "0.7.5", default-features = false }
 procmac = { path = "../procmac" }
 starpsx-renderer = { path = "../renderer" }
-tracing = "0.1.43"
+tracing = { version = "0.1.43", default-features = false }
 
 [lints]
 workspace = true

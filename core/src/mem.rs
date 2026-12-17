@@ -13,6 +13,7 @@ use crate::spu;
 use crate::timers;
 
 pub mod bios {
+    use alloc::boxed::Box;
 
     pub const PADDR_START: u32 = 0x1FC0_0000;
     pub const PADDR_END: u32 = 0x1FC8_0000;
@@ -38,6 +39,8 @@ pub mod bios {
 }
 
 pub mod ram {
+    use alloc::boxed::Box;
+    use alloc::vec;
     pub const PADDR_START: u32 = 0x0000_0000;
     pub const PADDR_END: u32 = 0x0080_0000;
 
@@ -73,6 +76,8 @@ pub mod ram {
 }
 
 pub mod scratch {
+    use alloc::boxed::Box;
+    use alloc::vec;
     pub const PADDR_START: u32 = 0x1F80_0000;
     pub const PADDR_END: u32 = 0x1F80_0400;
 

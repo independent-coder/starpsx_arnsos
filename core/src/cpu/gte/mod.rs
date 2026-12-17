@@ -1,8 +1,8 @@
 mod commands;
 mod utils;
 
-use std::ops::Index;
-use std::ops::IndexMut;
+use core::ops::Index;
+use core::ops::IndexMut;
 
 use num_enum::FromPrimitive;
 use utils::matrix_reg_read;

@@ -1,6 +1,8 @@
 mod util;
 
-use std::collections::VecDeque;
+use alloc::collections::VecDeque;
+use alloc::vec;
+use alloc::vec::Vec;
 
 use num_enum::FromPrimitive;
 
@@ -328,7 +330,7 @@ impl MacroDecoder {
                     dst[x + y * 8] = ((sum + 0xFFF) / 0x2000) as i16;
                 }
             }
-            std::mem::swap(src, dst);
+            core::mem::swap(src, dst);
         }
     }
 

@@ -4,10 +4,10 @@ version = "0.1.0"
 edition = "2024"
 
 [dependencies]
-bytemuck = { version = "1.23.2", features = ["derive"] }
-derive_more = { version = "2.1.1", features = ["add", "add_assign"] }
-num_enum = "0.7.6"
-tracing = "0.1.43"
+bytemuck = { version = "1.23.2", default-features = false, features = ["derive"] }
+derive_more = { version = "2.1.1", default-features = false, features = ["add", "add_assign"] }
+num_enum = { version = "0.7.6", default-features = false }
+tracing = { version = "0.1.43", default-features = false }
 
 [lints]
 workspace = true
